@@ -847,6 +847,42 @@
     irPara('tela-orcamentos-salvos');
   }
 
+  /* ---------- RECIBO ---------- */
+  function limparCampoRecibo(id, valor) {
+    const el = document.getElementById(id);
+    if (el) el.value = valor || '';
+  }
+
+  function abrirTelaRecibo() {
+    limparCampoRecibo('recibo-pagador', dadosCliente.nome || '');
+    limparCampoRecibo('recibo-doc-pagador', '');
+    limparCampoRecibo('recibo-valor', '');
+    limparCampoRecibo('recibo-referente', '');
+    limparCampoRecibo('recibo-forma-pagamento', '');
+    limparCampoRecibo('recibo-cidade', '');
+    document.getElementById('recibo-data').value = new Date().toISOString().slice(0, 10);
+    irPara('tela-recibo');
+  }
+
+  function abrirReciboDeOrcamentoSalvo() {
+    const orc = orcamentosSalvos.find(o => o.id === orcamentoSelecionadoId);
+    if (!orc) return;
+
+    const categoriasDoOrcamento = [...new Set(orc.itens.map(it => it.categoria))];
+    const referente = categoriasDoOrcamento.length
+      ? 'Serviços de ' + categoriasDoOrcamento.join(', ')
+      : '';
+
+    limparCampoRecibo('recibo-pagador', orc.dadosCliente?.nome || '');
+    limparCampoRecibo('recibo-doc-pagador', '');
+    limparCampoRecibo('recibo-valor', orc.total.toFixed(2));
+    limparCampoRecibo('recibo-referente', referente);
+    limparCampoRecibo('recibo-forma-pagamento', '');
+    limparCampoRecibo('recibo-cidade', '');
+    document.getElementById('recibo-data').value = new Date().toISOString().slice(0, 10);
+    irPara('tela-recibo');
+  }
+
   function renderizarListaOrcamentosSalvos() {
     const container = document.getElementById('lista-orcamentos-salvos');
     if (orcamentosSalvos.length === 0) {

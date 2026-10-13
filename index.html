@@ -29,7 +29,7 @@
         Novo Orçamento
       </button>
     </main>
-    <footer><span>Help Orçamentos © Manutenção Predial · v3.4</span></footer>
+    <footer><span>Help Orçamentos © Manutenção Predial · v3.5</span></footer>
   </section>
 
   <!-- ===== TELA 0B: DADOS DO CLIENTE ===== -->
@@ -104,6 +104,7 @@
     <footer style="display:flex; flex-direction:column; gap:10px;">
       <button class="btn btn-primario btn-bloco" onclick="finalizarOrcamento()">Finalizar orçamento</button>
       <button class="btn btn-secundario btn-bloco" onclick="abrirTelaOrcamentosSalvos()">📁 Orçamentos salvos</button>
+      <button class="btn btn-secundario btn-bloco" onclick="abrirTelaRecibo()">🧾 Gerar recibo</button>
     </footer>
   </section>
 
@@ -277,8 +278,54 @@
     <main id="detalhe-conteudo"></main>
     <footer style="display:flex; flex-direction:column; gap:10px;">
       <button class="btn btn-primario btn-bloco" onclick="enviarOrcamentoSalvo()">📤 Enviar (gerar PDF)</button>
+      <button class="btn btn-secundario btn-bloco" onclick="abrirReciboDeOrcamentoSalvo()">🧾 Gerar recibo deste orçamento</button>
       <button class="btn btn-secundario btn-bloco" onclick="editarOrcamentoSalvo()">✏️ Editar</button>
       <button class="btn btn-secundario btn-bloco" style="color:var(--vermelho-remover); border-color:var(--vermelho-remover);" onclick="excluirOrcamentoSalvo()">🗑️ Excluir</button>
+    </footer>
+  </section>
+
+  <!-- ===== TELA 7: RECIBO ===== -->
+  <section class="tela" id="tela-recibo">
+    <header>
+      <button class="voltar" onclick="irPara('tela-home')">‹</button>
+      <div class="titulos">
+        <p class="eyebrow">RECIBO</p>
+        <h1>Gerar recibo</h1>
+        <p class="sub">Preencha os dados do recibo</p>
+      </div>
+    </header>
+    <main>
+      <div class="campo">
+        <label>Recebi de (nome do pagador)</label>
+        <input type="text" id="recibo-pagador" placeholder="Nome completo">
+      </div>
+      <div class="campo">
+        <label>CPF/CNPJ do pagador (opcional)</label>
+        <input type="text" id="recibo-doc-pagador" placeholder="000.000.000-00">
+      </div>
+      <div class="campo">
+        <label>Valor (R$)</label>
+        <input type="number" inputmode="decimal" id="recibo-valor" placeholder="0,00" min="0" step="0.01">
+      </div>
+      <div class="campo">
+        <label>Referente a</label>
+        <input type="text" id="recibo-referente" placeholder="Ex: Serviços de elétrica e hidráulica">
+      </div>
+      <div class="campo">
+        <label>Forma de pagamento (opcional)</label>
+        <input type="text" id="recibo-forma-pagamento" placeholder="Dinheiro, Pix, Cartão...">
+      </div>
+      <div class="campo">
+        <label>Cidade</label>
+        <input type="text" id="recibo-cidade" placeholder="Cidade onde o recibo é emitido">
+      </div>
+      <div class="campo">
+        <label>Data</label>
+        <input type="date" id="recibo-data">
+      </div>
+    </main>
+    <footer>
+      <button class="btn btn-primario btn-bloco" onclick="gerarReciboPDF()">🧾 Gerar e enviar recibo</button>
     </footer>
   </section>
 

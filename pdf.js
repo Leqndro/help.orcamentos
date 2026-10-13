@@ -411,6 +411,210 @@
     }
   }
 
+  /* ---------- VALOR POR EXTENSO (reais e centavos) ---------- */
+  function numeroPorExtenso(valor) {
+    const unidades = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove'];
+    const dezA19 = ['dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
+    const dezenas = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
+    const centenas = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
+
+    function tresDigitos(num) {
+      if (num === 0) return '';
+      if (num === 100) return 'cem';
+      const c = Math.floor(num / 100);
+      const resto = num % 100;
+      const partes = [];
+      if (c > 0) partes.push(centenas[c]);
+      if (resto > 0) {
+        if (resto < 10) partes.push(unidades[resto]);
+        else if (resto < 20) partes.push(dezA19[resto - 10]);
+        else {
+          const d = Math.floor(resto / 10);
+          const u = resto % 10;
+          partes.push(u > 0 ? dezenas[d] + ' e ' + unidades[u] : dezenas[d]);
+        }
+      }
+      return partes.join(' e ');
+    }
+
+    function grupoExtenso(num, singular, plural) {
+      if (num === 0) return '';
+      if (num === 1) return 'um ' + singular;
+      return tresDigitos(num) + ' ' + plural;
+    }
+
+    const n = Math.round(valor * 100) / 100;
+    const inteiro = Math.floor(n);
+    const centavos = Math.round((n - inteiro) * 100);
+
+    if (inteiro === 0 && centavos === 0) return 'zero reais';
+
+    const milhoes = Math.floor(inteiro / 1000000);
+    const milhares = Math.floor((inteiro % 1000000) / 1000);
+    const resto3 = inteiro % 1000;
+
+    const partesInteiro = [];
+    if (milhoes > 0) partesInteiro.push(grupoExtenso(milhoes, 'milhão', 'milhões'));
+    if (milhares > 0) partesInteiro.push(milhares === 1 ? 'mil' : tresDigitos(milhares) + ' mil');
+    if (resto3 > 0) partesInteiro.push(tresDigitos(resto3));
+
+    let textoReais = '';
+    if (inteiro > 0) {
+      const precisaDe = milhoes > 0 && milhares === 0 && resto3 === 0 ? ' de' : '';
+      textoReais = partesInteiro.join(' e ') + precisaDe + (inteiro === 1 ? ' real' : ' reais');
+    }
+
+    let textoCentavos = '';
+    if (centavos > 0) {
+      textoCentavos = tresDigitos(centavos) + (centavos === 1 ? ' centavo' : ' centavos');
+    }
+
+    if (textoReais && textoCentavos) return textoReais + ' e ' + textoCentavos;
+    return textoReais || textoCentavos;
+  }
+
+  /* ---------- GERAR RECIBO ---------- */
+  function gerarReciboPDF() {
+    const pagador = document.getElementById('recibo-pagador').value.trim();
+    const docPagador = document.getElementById('recibo-doc-pagador').value.trim();
+    const valorStr = document.getElementById('recibo-valor').value;
+    const referente = document.getElementById('recibo-referente').value.trim();
+    const formaPagamento = document.getElementById('recibo-forma-pagamento').value.trim();
+    const cidade = document.getElementById('recibo-cidade').value.trim();
+    const dataStr = document.getElementById('recibo-data').value;
+
+    const valor = parseFloat(valorStr);
+    if (!pagador) { alert('Informe de quem foi recebido o pagamento.'); return; }
+    if (isNaN(valor) || valor <= 0) { alert('Informe um valor válido.'); return; }
+    if (!referente) { alert('Informe a que se refere o pagamento.'); return; }
+
+    try {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('Não foi possível carregar a biblioteca de PDF. Verifique sua conexão com a internet e tente novamente.');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margemEsq = 14;
+      const margemDir = pageWidth - 14;
+      const centro = pageWidth / 2;
+
+      const CONCRETO = [43, 47, 51];
+      const AMARELO = [245, 166, 35];
+      const CINZA_TEXTO = [110, 110, 110];
+      const PRETO = [25, 25, 25];
+
+      // ---------- CABEÇALHO (logo) ----------
+      const headerH = 58;
+      doc.setFillColor(0, 0, 0);
+      doc.rect(0, 0, pageWidth, headerH, 'F');
+      doc.setFillColor(...AMARELO);
+      doc.rect(0, headerH, pageWidth, 1.5, 'F');
+      const logoSize = 46;
+      doc.addImage(LOGO_BASE64, 'PNG', centro - logoSize / 2, (headerH - logoSize) / 2, logoSize, logoSize);
+
+      let y = headerH + 20;
+
+      doc.setFontSize(20);
+      doc.setFont(undefined, 'bold');
+      doc.setTextColor(...PRETO);
+      doc.text('RECIBO', centro, y, { align: 'center' });
+      y += 14;
+
+      // ---------- VALOR EM DESTAQUE ----------
+      doc.setFillColor(...CONCRETO);
+      doc.roundedRect(margemEsq, y, margemDir - margemEsq, 16, 2, 2, 'F');
+      doc.setFontSize(18);
+      doc.setTextColor(...AMARELO);
+      doc.text(`R$ ${valor.toFixed(2)}`, centro, y + 11, { align: 'center' });
+      doc.setFont(undefined, 'normal');
+      y += 28;
+
+      // ---------- TEXTO DO RECIBO ----------
+      doc.setTextColor(...PRETO);
+      doc.setFontSize(12);
+      const extenso = numeroPorExtenso(valor);
+      const docTexto = docPagador ? ` (${docPagador})` : '';
+      const textoRecibo =
+        `Recebi de ${pagador}${docTexto} a quantia de R$ ${valor.toFixed(2)} ` +
+        `(${extenso}), referente a ${referente}.`;
+      const linhas = doc.splitTextToSize(textoRecibo, margemDir - margemEsq);
+      doc.text(linhas, margemEsq, y);
+      y += linhas.length * 7 + 8;
+
+      if (formaPagamento) {
+        doc.setFontSize(11);
+        doc.setTextColor(...CINZA_TEXTO);
+        doc.text('Forma de pagamento: ' + formaPagamento, margemEsq, y);
+        doc.setTextColor(...PRETO);
+        y += 14;
+      }
+
+      // ---------- LOCAL E DATA ----------
+      y += 10;
+      const dataObj = dataStr ? new Date(dataStr + 'T00:00:00') : new Date();
+      const dataFormatada = String(dataObj.getDate()).padStart(2, '0') + '/' +
+        String(dataObj.getMonth() + 1).padStart(2, '0') + '/' + dataObj.getFullYear();
+      const localData = cidade ? `${cidade}, ${dataFormatada}` : dataFormatada;
+      doc.setFontSize(12);
+      doc.text(localData, centro, y, { align: 'center' });
+      y += 30;
+
+      // ---------- ASSINATURA ----------
+      doc.setDrawColor(...PRETO);
+      doc.line(centro - 45, y, centro + 45, y);
+      y += 6;
+      doc.setFontSize(11);
+      doc.text(empresaNome || meuNome || 'Assinatura', centro, y, { align: 'center' });
+      if (empresaCnpj) {
+        y += 6;
+        doc.setFontSize(9);
+        doc.setTextColor(...CINZA_TEXTO);
+        doc.text('CNPJ: ' + empresaCnpj, centro, y, { align: 'center' });
+      }
+
+      // ---------- RODAPÉ ----------
+      doc.setDrawColor(210, 210, 210);
+      doc.line(margemEsq, pageHeight - 22, margemDir, pageHeight - 22);
+      doc.setFontSize(8);
+      doc.setTextColor(...CINZA_TEXTO);
+      doc.text('Página 1 de 1', margemEsq, pageHeight - 15);
+      if (meuNome || meuTelefone) {
+        let yRodape = pageHeight - 16;
+        doc.setFontSize(9);
+        doc.setTextColor(...PRETO);
+        if (meuNome) { doc.text('Emitido por: ' + meuNome, margemDir, yRodape, { align: 'right' }); yRodape += 5; }
+        if (meuTelefone) {
+          doc.setFontSize(8);
+          doc.setTextColor(...CINZA_TEXTO);
+          doc.text(meuTelefone, margemDir, yRodape, { align: 'right' });
+        }
+      }
+
+      adicionarMarcaDagua(doc);
+
+      const nomeArquivo = `recibo-${pagador.replace(/\s+/g, '-').toLowerCase()}.pdf`;
+      const blob = doc.output('blob');
+      const arquivo = new File([blob], nomeArquivo, { type: 'application/pdf' });
+
+      if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+        navigator.share({
+          files: [arquivo],
+          title: 'Recibo',
+          text: 'Segue o recibo em anexo.',
+        }).catch(() => doc.save(nomeArquivo));
+      } else {
+        doc.save(nomeArquivo);
+        alert('Seu navegador não suporta compartilhamento direto. O PDF foi baixado — envie manualmente pelo WhatsApp.');
+      }
+    } catch (erro) {
+      console.error(erro);
+      alert('Ocorreu um erro ao gerar o recibo: ' + erro.message);
+    }
+  }
+
   function gerarEEnviarPDF() {
     if (orcamentoAtual.length === 0) {
       alert('Adicione ao menos um item antes de gerar o PDF.');
