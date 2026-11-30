@@ -49,7 +49,7 @@
   // não por uma proporção genérica de m² — ver explicação no calcularMateriaisDrywall().
   function calcularMontanteEGuiaParede() {
     const paredes = orcamentoAtual.filter(it => it.categoria === 'Gesso' && it.nome === 'Parede de dry wall');
-    let totalLinearMontante = 0;
+    let totalBarrasMontante = 0;
     let totalPerimetroGuia = 0;
 
     paredes.forEach(p => {
@@ -64,11 +64,12 @@
       // cobertas pela guia lateral, então contamos só os postes intermediários
       const vaos = Math.ceil(largura / ESPACAMENTO_MONTANTE);
       const postesIntermediarios = Math.max(vaos - 1, 0);
-      totalLinearMontante += postesIntermediarios * altura;
+      // Estimativa conservadora: cada montante utiliza barras próprias.
+      totalBarrasMontante += postesIntermediarios * Math.ceil(altura / TAMANHO_BARRA_M);
     });
 
     return {
-      montanteBarras: Math.ceil(totalLinearMontante / TAMANHO_BARRA_M),
+      montanteBarras: totalBarrasMontante,
       guiaBarras: Math.ceil(totalPerimetroGuia / TAMANHO_BARRA_M),
     };
   }
