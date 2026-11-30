@@ -1,3 +1,4 @@
+function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   /* ---------- ARMAZENAMENTO LOCAL (localStorage) ---------- */
   const LS_CONFIG_KEY = 'helpOrc_config';
   const LS_ORCAMENTOS_KEY = 'helpOrc_orcamentos_salvos';
@@ -218,7 +219,7 @@
         const unidadeTxt = it.unidade === 'm' ? 'm' : (it.unidade === 'm²' ? 'm²' : 'un');
         const qtdTexto = it.unidade === '' ? '' : `${it.quantidade.toFixed(2)} ${unidadeTxt} · `;
         linha.innerHTML = `
-          <span>[${it.categoria}] ${nomeExibicao(it)} — ${qtdTexto}R$ ${it.total.toFixed(2)}</span>
+          <span>[${escaparHTML(it.categoria)}] ${escaparHTML(nomeExibicao(it))} — ${qtdTexto}R$ ${it.total.toFixed(2)}</span>
           <span style="display:flex; gap:2px; flex-shrink:0;">
             <button class="editar" onclick="editarItemOrcamento(${idx})" title="Editar">✏️</button>
             <button class="remover" onclick="removerItem(${idx})" title="Remover">✕</button>
@@ -231,7 +232,7 @@
         const linhaGrupo = document.createElement('div');
         linhaGrupo.className = 'resumo-linha';
         linhaGrupo.innerHTML = `
-          <span style="color:var(--texto-suave); font-size:12px;">${grupo.entradas.length} itens de "${grupo.nome}"</span>
+          <span style="color:var(--texto-suave); font-size:12px;">${grupo.entradas.length} itens de "${escaparHTML(grupo.nome)}"</span>
           <button class="editar" onclick="editarValorGrupo(${gIdx})" title="Editar valor de todos de uma vez">✏️ valor de todos</button>
         `;
         resumo.appendChild(linhaGrupo);
@@ -510,7 +511,7 @@
         ? `${r.largura.toFixed(2)} × ${r.altura.toFixed(2)} m`
         : `${r.largura.toFixed(2)} × ${r.comprimento.toFixed(2)} m`;
       linha.innerHTML = `
-        <span>${r.comodo || 'Sem cômodo'} — ${dim} = ${r.quantidade.toFixed(2)} ${r.unidade} · R$ ${r.total.toFixed(2)}</span>
+        <span>${escaparHTML(r.comodo || 'Sem cômodo')} — ${dim} = ${r.quantidade.toFixed(2)} ${r.unidade} · R$ ${r.total.toFixed(2)}</span>
         <button class="remover" onclick="removerMedidaDryWall(${idx})">✕</button>
       `;
       lista.appendChild(linha);
@@ -699,11 +700,11 @@
       clienteBox.style.marginBottom = '4px';
       clienteBox.innerHTML = `
         <p class="resumo-titulo">DADOS DO CLIENTE</p>
-        ${dadosCliente.nome ? `<div class="resumo-linha"><span>${dadosCliente.nome}</span></div>` : ''}
-        ${dadosCliente.empresa ? `<div class="resumo-linha"><span>Empresa: ${dadosCliente.empresa}</span></div>` : ''}
-        ${dadosCliente.telefone ? `<div class="resumo-linha"><span>${dadosCliente.telefone}</span></div>` : ''}
-        ${dadosCliente.endereco ? `<div class="resumo-linha"><span>${dadosCliente.endereco}</span></div>` : ''}
-        ${dadosCliente.obs ? `<div class="resumo-linha"><span>${dadosCliente.obs}</span></div>` : ''}
+        ${dadosCliente.nome ? `<div class="resumo-linha"><span>${escaparHTML(dadosCliente.nome)}</span></div>` : ''}
+        ${dadosCliente.empresa ? `<div class="resumo-linha"><span>Empresa: ${escaparHTML(dadosCliente.empresa)}</span></div>` : ''}
+        ${dadosCliente.telefone ? `<div class="resumo-linha"><span>${escaparHTML(dadosCliente.telefone)}</span></div>` : ''}
+        ${dadosCliente.endereco ? `<div class="resumo-linha"><span>${escaparHTML(dadosCliente.endereco)}</span></div>` : ''}
+        ${dadosCliente.obs ? `<div class="resumo-linha"><span>${escaparHTML(dadosCliente.obs)}</span></div>` : ''}
       `;
       lista.appendChild(clienteBox);
     }
@@ -739,7 +740,7 @@
           linha.className = 'relatorio-item';
           linha.innerHTML = `
             <div>
-              <div>${nomeExibicao(it)}</div>
+              <div>${escaparHTML(nomeExibicao(it))}</div>
               <div class="qtd">${linhaDetalhe}</div>
             </div>
             <div>R$ ${it.total.toFixed(2)}</div>
@@ -759,7 +760,7 @@
           subtotal.style.paddingTop = '6px';
           subtotal.innerHTML = `
             <div>
-              <div>Total ${grupo.nome}</div>
+              <div>Total ${escaparHTML(grupo.nome)}</div>
               <div class="qtd">${unidadeTxt ? somaQtd.toFixed(2) + ' ' + unidadeTxt : ''}</div>
             </div>
             <div>R$ ${somaTotal.toFixed(2)}</div>
@@ -898,7 +899,7 @@
       btn.innerHTML = `
         <div class="icone">📋</div>
         <div class="info">
-          <p class="nome">${nomeCliente}</p>
+          <p class="nome">${escaparHTML(nomeCliente)}</p>
           <p class="desc">${formatarDataHora(orc.dataAtualizacao)} · R$ ${orc.total.toFixed(2)}</p>
         </div>
         <div class="seta">›</div>
@@ -926,10 +927,10 @@
       box.className = 'resumo-box';
       box.innerHTML = `
         <p class="resumo-titulo">DADOS DO CLIENTE</p>
-        ${cli.nome ? `<div class="resumo-linha"><span>${cli.nome}</span></div>` : ''}
-        ${cli.empresa ? `<div class="resumo-linha"><span>Empresa: ${cli.empresa}</span></div>` : ''}
-        ${cli.telefone ? `<div class="resumo-linha"><span>${cli.telefone}</span></div>` : ''}
-        ${cli.endereco ? `<div class="resumo-linha"><span>${cli.endereco}</span></div>` : ''}
+        ${cli.nome ? `<div class="resumo-linha"><span>${escaparHTML(cli.nome)}</span></div>` : ''}
+        ${cli.empresa ? `<div class="resumo-linha"><span>Empresa: ${escaparHTML(cli.empresa)}</span></div>` : ''}
+        ${cli.telefone ? `<div class="resumo-linha"><span>${escaparHTML(cli.telefone)}</span></div>` : ''}
+        ${cli.endereco ? `<div class="resumo-linha"><span>${escaparHTML(cli.endereco)}</span></div>` : ''}
       `;
       cont.appendChild(box);
     }
@@ -948,7 +949,7 @@
         const unidadeTxt = it.unidade === 'm' ? 'metros' : (it.unidade === 'm²' ? 'm²' : (it.unidade === '' ? '' : 'unidades'));
         linha.innerHTML = `
           <div>
-            <div>${nomeExibicao(it)}</div>
+            <div>${escaparHTML(nomeExibicao(it))}</div>
             <div class="qtd">${unidadeTxt ? it.quantidade.toFixed(2) + ' ' + unidadeTxt : ''}</div>
           </div>
           <div>R$ ${it.total.toFixed(2)}</div>
