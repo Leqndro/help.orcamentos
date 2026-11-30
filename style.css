@@ -227,3 +227,15 @@
   }
   .total-box .label { color: var(--concreto); font-size: 14px; font-weight: 700; }
   .total-box .valor { color: var(--concreto); font-size: 22px; font-weight: 800; }
+
+/* Identidade Help Pro */
+:root { --concreto:#101e35; --concreto-claro:#1c304b; --concreto-claro2:#294361; --linha:#39516e; --texto-claro:#fff; --texto-suave:#c5d2e3; --amarelo-obra:#ffc247; }
+#app { max-width: 760px; margin: 0 auto; }
+button:focus-visible, input:focus-visible { outline: 3px solid #ffc247; outline-offset: 3px; }
+.btn, .categoria, .item-servico { min-height: 48px; }
+.pro-dashboard { width:100%; max-width:520px; display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0; text-align:left; }
+.pro-metric { background:var(--concreto-claro); border:1px solid var(--linha); border-radius:14px; padding:16px; color:var(--texto-claro); overflow-wrap:anywhere; }
+.pro-metric small { display:block; color:var(--texto-suave); margin-bottom:8px; }
+.pro-metric strong { font-size:20px; }
+.pro-actions { display:grid; gap:10px; width:100%; max-width:520px; }
+@media(max-width:360px){ .pro-dashboard {grid-template-columns:1fr;} }
