@@ -1,4 +1,4 @@
-const CACHE_NAME = 'help-orcamentos-v10';
+const CACHE_NAME = 'help-orcamentos-v11';
 const ARQUIVOS_CACHE = [
   './index.html',
   './manifest.json',
@@ -15,6 +15,8 @@ const ARQUIVOS_CACHE = [
   './logo-data.js',
   './pdf.js',
   './app.js',
+  './pro.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -28,7 +30,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((nomes) =>
       Promise.all(
-        nomes.filter((nome) => nome !== CACHE_NAME).map((nome) => caches.delete(nome))
+        nomes.filter((nome) => nome.startsWith('help-orcamentos-') && nome !== CACHE_NAME).map((nome) => caches.delete(nome))
       )
     )
   );
@@ -39,7 +41,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((respostaCache) => {
       if (respostaCache) return respostaCache;
-      return fetch(event.request).catch(() => caches.match('./index.html'));
+      return fetch(event.request).catch(() => event.request.mode === 'navigate' ? caches.match('./index.html') : Response.error());
     })
   );
 });
