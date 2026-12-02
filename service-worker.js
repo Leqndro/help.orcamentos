@@ -1,4 +1,4 @@
-const CACHE_NAME = 'help-orcamentos-v11';
+const CACHE_NAME = 'help-orcamentos-v12';
 const ARQUIVOS_CACHE = [
   './index.html',
   './manifest.json',
@@ -16,6 +16,7 @@ const ARQUIVOS_CACHE = [
   './pdf.js',
   './app.js',
   './pro.js',
+  './auth.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
 ];
 
@@ -38,6 +39,7 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET' || new URL(event.request.url).hostname.endsWith('.supabase.co')) return;
   event.respondWith(
     caches.match(event.request).then((respostaCache) => {
       if (respostaCache) return respostaCache;
