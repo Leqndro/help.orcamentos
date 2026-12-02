@@ -25,6 +25,16 @@
       <p style="color:var(--amarelo-obra); font-size:14px; font-weight:700; letter-spacing:0.06em; margin:0 0 6px 0;">HELP ORÇAMENTOS</p>
       <h1 style="color:var(--texto-claro); font-size:28px; font-weight:800; margin:0 0 6px 0; line-height:1.2;">Manutenção Predial</h1>
       <p style="color:var(--texto-suave); font-size:14px; margin:0 0 44px 0;">Gestão de orçamentos e serviços</p>
+      <div style="width:100%;max-width:480px;text-align:left;margin-bottom:20px">
+        <p id="auth-status" role="status" aria-live="polite" style="color:var(--texto-claro)">Carregando autenticação...</p>
+        <form id="auth-form">
+          <div class="campo"><label for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email" required></div>
+          <div class="campo"><label for="auth-senha">Senha</label><input id="auth-senha" type="password" autocomplete="current-password" minlength="6" required></div>
+          <button class="btn btn-primario btn-bloco" type="submit">Entrar</button>
+          <button class="btn btn-secundario btn-bloco" type="button" id="auth-cadastro">Criar conta</button>
+        </form>
+        <button class="btn btn-secundario btn-bloco" type="button" id="auth-sair" hidden>Sair da conta</button>
+      </div>
       <div class="pro-dashboard" aria-label="Resumo dos orçamentos">
         <div class="pro-metric"><small>Orçamentos salvos</small><strong id="pro-count">0</strong></div>
         <div class="pro-metric"><small>Valor total orçado</small><strong id="pro-total">R$ 0,00</strong></div>
@@ -352,5 +362,7 @@
 <script src="pdf.js"></script>
 <script src="app.js"></script>
 <script src="pro.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
 </body>
 </html>
